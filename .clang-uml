@@ -1,0 +1,39 @@
+compilation_database_dir: build
+output_directory: docs/diagrams
+
+add_compile_flags:
+  - "-isystem"
+  - "C:/msys64/ucrt64/include/c++/16.1.0"
+  - "-isystem"
+  - "C:/msys64/ucrt64/include/c++/16.1.0/x86_64-w64-mingw32"
+  - "-isystem"
+  - "C:/msys64/ucrt64/include/c++/16.1.0/backward"
+  - "-isystem"
+  - "C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.1.0/include"
+  - "-isystem"
+  - "C:/msys64/ucrt64/include"
+  - "-Wno-everything"
+
+diagrams:
+  project_classes:
+    type: class
+    include:
+      paths:
+        - .
+        - Math
+        - src
+        - objects
+        - raytracer
+    exclude:
+      namespaces:
+        - std
+
+  project_includes:
+    type: include
+    include:
+      paths:
+        - .
+        - Math
+        - src
+        - objects
+        - raytracer

@@ -5,22 +5,29 @@
 #include <vector>
 #include <omp.h>
 
+#define STB_IMAGE_WRITE_IMPLEMENTATION
+#include "../src/stb_image_write.h"
+
 #include "objects/ob.hpp"
 #include "hittable_list.hpp"
 #include "header_files.hpp"
 
-using namespace std;
+
+
+
+using namespace std;    
 
 colour ray_color(const ray& r, const hittable& objects) {
     hit_record rec;
 
     // object hitting
     if (objects.hit(r, interval(0, infinity), rec)) {
-        return 0.5 * (rec.normal + colour(1, 1, 1));
+        vec3 direction = random_on_hemisphere(rec.normal);
+        return 0.5 * ray_color(ray(rec.p, direction), objects);
     }
 
     vec3 unit_direction = unit(r.direction());
-    auto a = 0.5 * (unit_direction.y() + 1.0);
+    auto a = 0.5 * (unit_direction.y() + 1.0);  
     return (1.0 - a) * colour(1.0, 1.0, 1.0) + a * colour(0.5, 0.7, 1.0);
 }
 
@@ -29,7 +36,7 @@ public:
     // Image definitions
     double aspect_ratio = 16.0 / 9.0;
     int Im_width = 1200;
-    int samples_per_pixel = 16;
+    int samples_per_pixel = 100;
     vec3 camera_center = point3(0, 0, 0); // Camera position
     double focal_length = 1.0;
 
@@ -68,12 +75,12 @@ public:
         return vec3(random_double() - 0.5, random_double() - 0.5, 0);
     }
 
-    void render(string path) {
+    void render(const string &path) {
         initialize();
 
-        world.add(make_shared<sphere>(point3(0, 0, -1), 0.5));
+        world.add(make_shared<sphere>(point3(0, 0, -2), 1));
         world.add(make_shared<sphere>(point3(0, -100.5, -1), 100));
-        world.add(make_shared<triangle>(point3(0, 0, -5), point3(4, 0, -5), point3(0, 4, -3)));
+
 
         // 1. In-memory buffer so parallel threads don't collide on file I/O
         vector<colour> framebuffer(Im_width * Im_height);
@@ -90,23 +97,27 @@ public:
             }
         }
 
-        // 3. Open strictly in binary mode to prevent Windows CRLF byte corruption
-        ofstream File(path, ios::out | ios::binary);
-        if (!File.is_open()) {
+
+
+        vector<uint8_t> byte_buffer(Im_width * Im_height * 3);
+        static const interval intensity(0.000, 0.999);
+        size_t idx = 0;
+
+        for (const auto& pixel : framebuffer) {
+            byte_buffer[idx++] = static_cast<uint8_t>(256 * intensity.clamp(pixel.x()));
+            byte_buffer[idx++] = static_cast<uint8_t>(256 * intensity.clamp(pixel.y()));
+            byte_buffer[idx++] = static_cast<uint8_t>(256 * intensity.clamp(pixel.z()));
+        }
+
+        int stride_bytes = Im_width * 3;
+        int success = stbi_write_png(path.c_str(), Im_width, Im_height, 3, byte_buffer.data(), stride_bytes);
+
+        if (!success) {
             cerr << "Error: Could not open output file: " << path << "\n";
             return;
         }
 
-        // 4. Binary P6 PPM Header
-        File << "P6\n" << Im_width << ' ' << Im_height << "\n255\n";
 
-        // 5. Write buffered pixel bytes
-        for (const auto& pixel : framebuffer) {
-            write_color(File, pixel);
-        }
-
-        File.flush();
-        File.close();
         clog << "\rDone.                 \n";
     }
 

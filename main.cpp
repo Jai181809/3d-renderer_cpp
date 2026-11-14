@@ -7,11 +7,11 @@ using namespace std;
 int main() {
         // writing on a file so that i can save the ppm output
     camera cl;
-    cl.render("image.ppm");
+    cl.render("image1.png");
 
 
-    Convertimage("image.ppm","image.png");
-    Openimage("image.png");
+
+    Openimage("image1.png");
 
     return 0;
 }

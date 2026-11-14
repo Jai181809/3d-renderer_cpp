@@ -24,6 +24,14 @@ vec3 vec3::operator-() const {
     return vec3(-x(), -y(), -z());
 }
 
+vec3 vec3::random(){
+    return vec3(random_double(),random_double(),random_double());;
+
+}
+vec3 vec3::random(double min, double max){
+    return vec3(random_double(min,max), random_double(min,max), random_double(min,max));
+}
+
 
 // Non-member operators
 vec3 operator+(const vec3& u, const vec3& v) {   // here we called const as well as passsed vec3 by reference "&", which says that it wont copy(thus saving us space as we wont be making two another vectors "here u and v" as well time "copying takes time")
@@ -61,4 +69,22 @@ vec3 cross(const vec3& v, const vec3& u) {
 vec3& operator+=(vec3& v, const vec3& u) {
     v = v + u;
     return v;
+}
+
+vec3 random_unitvector(){
+    while (true){
+        auto p = vec3::random(-1,1);
+        auto lent = p.mod_squared();
+        if(lent <= 1 && lent > 1e-160){
+            return p/p.mod();
+        }
+    }
+}
+
+vec3 random_on_hemisphere(const vec3& normal) {
+    vec3 on_unit_sphere = random_unitvector();
+    if (dot(on_unit_sphere, normal) >= 0.0) // In the same hemisphere as the normal
+        return on_unit_sphere;
+    else
+        return -on_unit_sphere;
 }
