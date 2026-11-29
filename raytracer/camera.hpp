@@ -28,8 +28,8 @@ colour ray_color(const ray& r, int depth , const hittable& objects) {  //depth s
 
     // object hitting
     if (objects.hit(r, interval(0.0001, infinity), rec)) {
-        vec3 direction = random_on_hemisphere(rec.normal);
-        return 0.5 * ray_color(ray(rec.p, direction),--depth, objects);
+        vec3 direction = random_unitvector() + rec.normal;   // so we are getting a random vector from the sphere P+n (where P is the point where our original ray hit)
+        return 0.1 * ray_color(ray(rec.p, direction),--depth, objects);
     }
 
     vec3 unit_direction = unit(r.direction());
@@ -111,9 +111,9 @@ public:
         size_t idx = 0;
 
         for (const auto& pixel : framebuffer) {
-            byte_buffer[idx++] = static_cast<uint8_t>(256 * intensity.clamp(pixel.x()));
-            byte_buffer[idx++] = static_cast<uint8_t>(256 * intensity.clamp(pixel.y()));
-            byte_buffer[idx++] = static_cast<uint8_t>(256 * intensity.clamp(pixel.z()));
+            byte_buffer[idx++] = static_cast<uint8_t>(256 * linear_to_srgb(intensity.clamp(pixel.x()))); // a linear to srgb function is reverse function of what windows apply 
+            byte_buffer[idx++] = static_cast<uint8_t>(256 * linear_to_srgb(intensity.clamp(pixel.y()))); // when linear clamping happens( which we already accounted for, so we have to stop it by making a reverse function)
+            byte_buffer[idx++] = static_cast<uint8_t>(256 * linear_to_srgb(intensity.clamp(pixel.z()))); // the function is in colour.hpp
         }
 
         int stride_bytes = Im_width * 3;
