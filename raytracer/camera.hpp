@@ -17,13 +17,19 @@
 
 using namespace std;    
 
-colour ray_color(const ray& r, const hittable& objects) {
+colour ray_color(const ray& r, int depth , const hittable& objects) {  //depth specifies how many times the randomized ray bounces happens
+
+    if(depth <= 0){
+        return colour(0,0,0); 
+    }
+
+
     hit_record rec;
 
     // object hitting
-    if (objects.hit(r, interval(0, infinity), rec)) {
+    if (objects.hit(r, interval(0.0001, infinity), rec)) {
         vec3 direction = random_on_hemisphere(rec.normal);
-        return 0.5 * ray_color(ray(rec.p, direction), objects);
+        return 0.5 * ray_color(ray(rec.p, direction),--depth, objects);
     }
 
     vec3 unit_direction = unit(r.direction());
@@ -35,10 +41,11 @@ class camera {
 public: 
     // Image definitions
     double aspect_ratio = 16.0 / 9.0;
-    int Im_width = 1200;
-    int samples_per_pixel = 100;
+    int Im_width = 1600;
+    int samples_per_pixel = 100; //antialising samples(number of rays shot)
     vec3 camera_center = point3(0, 0, 0); // Camera position
     double focal_length = 1.0;
+    int max_depth = 5;  //diffusing recursive depth (maximum how many time it can run)
 
     void initialize() {
         Im_height = int(Im_width / aspect_ratio);
@@ -91,7 +98,7 @@ public:
                 colour pixel_color(0, 0, 0);
                 for (int sample = 0; sample < samples_per_pixel; sample++) {
                     ray r = get_ray(i, j);
-                    pixel_color += ray_color(r, world);
+                    pixel_color += ray_color(r, max_depth,world);
                 }
                 framebuffer[j * Im_width + i] = pixel_samples_scale * pixel_color;
             }
