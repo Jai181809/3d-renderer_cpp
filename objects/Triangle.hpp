@@ -20,7 +20,7 @@ class triangle : public hittable{
     
     public :
         triangle(const point3& p1, const point3& p2, const point3& p3) : p1(p1), p2(p2), p3(p3) { //constructor
-            n = cross((p1-p2),(p3-p1));
+            n = cross((p2-p1),(p3-p1));
         }
 
         bool hit(const ray& r, interval ray_t, hit_record &h) const override{
@@ -34,10 +34,10 @@ class triangle : public hittable{
             }
             auto t = (double)numerator/denominator; // it computes t from plane equation (P)dot(n) = (p1)dot(n)
 
-            if(!ray_t.contains(t)){
+            if(!ray_t.contains(t)){ //if no point t discovered (didnt hit)
                 return false;
             }
-            auto p = r.at(t);
+            auto p = r.at(t);  //point p (that exact point of hit)
             auto c1 = cross((p2-p1),(p-p1));
             auto c2 = cross((p3-p2),(p-p2));
             auto c3 = cross((p1-p3),(p-p3));
@@ -45,6 +45,8 @@ class triangle : public hittable{
                 h.p = p;
                 h.t = t;
                 h.normal = unit(n);
+                h.set_face_normal(r,h.normal);
+                
                 return true;    
             } 
 

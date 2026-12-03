@@ -81,7 +81,7 @@ vec3 random_unitvector(){
     }
 }
 
-vec3 random_on_hemisphere(const vec3& normal) {
+vec3 random_on_hemisphere(const vec3& normal) {  //gives a random 
     vec3 on_unit_sphere = random_unitvector();
     if (dot(on_unit_sphere, normal) >= 0.0) // In the same hemisphere as the normal
         return on_unit_sphere;

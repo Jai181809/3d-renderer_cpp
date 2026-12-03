@@ -4,7 +4,7 @@
 [x]  adding spheres
 [x] Surfaces
 [x] Antialising:- fixing jagged images
-[] Diffusing materials
+[x] Diffusing materials
 [] Metal
 [] Dielectrics(snells law)
 [] positioning cameras

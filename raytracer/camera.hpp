@@ -20,7 +20,7 @@ using namespace std;
 colour ray_color(const ray& r, int depth , const hittable& objects) {  //depth specifies how many times the randomized ray bounces happens
 
     if(depth <= 0){
-        return colour(0,0,0); 
+        return colour(0,0,0);  //breaking point
     }
 
 
