@@ -17,10 +17,15 @@
 
 using namespace std;    
 
+
+bool debug_mode = true;
+
 colour ray_color(const ray& r, int depth , const hittable& objects) {  //depth specifies how many times the randomized ray bounces happens
 
-    if(depth <= 0){
-        return colour(0,0,0);  //breaking point
+    if(!debug_mode){
+        if(depth <= 0){
+            return colour(0,0,0);  //breaking point
+        }
     }
 
 
@@ -28,8 +33,15 @@ colour ray_color(const ray& r, int depth , const hittable& objects) {  //depth s
 
     // object hitting
     if (objects.hit(r, interval(0.0001, infinity), rec)) {
+        if(debug_mode){
+            
+            vec3 C = 0.5*rec.normal +colour(0.5,0.5,0.5);
+            return colour(C.x(),C.y(),C.z());
+        }
+        else{
         vec3 direction = random_unitvector() + rec.normal;   // so we are getting a random vector from the sphere P+n (where P is the point where our original ray hit)
         return 0.1 * ray_color(ray(rec.p, direction),--depth, objects);
+        }
     }
 
     vec3 unit_direction = unit(r.direction());
@@ -83,6 +95,9 @@ public:
     }
 
     void render(const string &path) {
+        if(debug_mode){
+            samples_per_pixel = 1;
+        }
         initialize();
 
         world.add(make_shared<sphere>(point3(0, 0, -2), 1));
@@ -92,10 +107,11 @@ public:
         // 1. In-memory buffer so parallel threads don't collide on file I/O
         vector<colour> framebuffer(Im_width * Im_height);
 
-            #pragma omp parallel for schedule(dynamic, 1)
+        #pragma omp parallel for schedule(dynamic, 16)
         for (int j = 0; j < Im_height; j++) {
             for (int i = 0; i < Im_width; i++) {
                 colour pixel_color(0, 0, 0);
+                
                 for (int sample = 0; sample < samples_per_pixel; sample++) {
                     ray r = get_ray(i, j);
                     pixel_color += ray_color(r, max_depth,world);
@@ -129,6 +145,7 @@ public:
     }
 
 private:
+
     int Im_height;
     double viewport_height;
     double viewport_width;
