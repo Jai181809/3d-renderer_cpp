@@ -18,7 +18,8 @@
 using namespace std;    
 
 
-bool debug_mode = true;
+bool debug_mode = false; // debug view that switches of all techniques and just render using pure ray tracer
+
 
 colour ray_color(const ray& r, int depth , const hittable& objects) {  //depth specifies how many times the randomized ray bounces happens
 
@@ -100,7 +101,8 @@ public:
         }
         initialize();
 
-        world.add(make_shared<sphere>(point3(0, 0, -2), 1));
+        //world.add(make_shared<sphere>(point3(0, 0, -2), 1));
+        world.add(make_shared<triangle>(point3(0.8, -0.5, -1.8),point3(2,-0.5,-1.8),point3(1.4,0.8,-1.8)));
         world.add(make_shared<sphere>(point3(0, -100.5, -1), 100));
 
 
